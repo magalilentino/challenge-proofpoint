@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -104,7 +105,13 @@ public class EpisodeService {
                 episodeMap.put(key, episode);
             }
         }
-        return new ArrayList<>(episodeMap.values());
+        return new ArrayList<>(episodeMap.values())
+                .stream()
+                .sorted(Comparator
+                        .comparing(Episode::getSeriesName)
+                        .thenComparingInt(Episode::getSeasonNumber)
+                        .thenComparingInt(Episode::getEpisodeNumber))
+                .toList();
             
     }
 

@@ -1,6 +1,6 @@
 package com.challenge.episodecatalog.service;
 
-import java.io.InputStreamReader;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
@@ -10,16 +10,30 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.challenge.episodecatalog.entities.Episode;
+import com.opencsv.CSVParser;
+import com.opencsv.CSVParserBuilder;
 import com.opencsv.CSVReader;
+import com.opencsv.CSVReaderBuilder;
 
 @Service
 public class CsvReaderWriterService {
     
     public List<String[]> readFile(MultipartFile file) throws Exception {
-        List<String[]> stringList = new ArrayList<>();
-        try {
-            CSVReader reader = new CSVReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8));
+        String content = new String(file.getBytes(), StandardCharsets.UTF_8);
 
+        // detect separator from the first line
+        String firstLine = content.lines().findFirst().orElse("");
+        char separator = firstLine.contains(";") ? ';' : ',';
+
+        CSVParser parser = new CSVParserBuilder()
+                .withSeparator(separator)
+                .build();
+
+        try (CSVReader reader = new CSVReaderBuilder(new StringReader(content))
+                .withCSVParser(parser)
+                .build()) {
+
+            List<String[]> stringList = new ArrayList<>();
             String[] line;
             line = reader.readNext(); // Skip header line
             while ((line = reader.readNext()) != null) {
